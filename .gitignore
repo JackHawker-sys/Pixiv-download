@@ -1,0 +1,26 @@
+# Secrets — cookie, personal paths
+.env
+.env.*
+!.env.example
+
+# Personal GUI choices (recent artists, output folder...)
+settings.json
+
+# Downloaded images: every artist folder named "Name (123456)"
+*(*)/
+
+# Script temp / state files
+*.part
+*.download.zip
+.pixiv_state.json
+failed.txt
+
+# ffmpeg copied next to the .py file (large binaries, keep out of git)
+ffmpeg.exe
+ffprobe.exe
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/

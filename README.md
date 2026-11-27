@@ -215,7 +215,7 @@ Notes:
 
 ## Configuration constants
 
-These are in the **Settings** block near the top of `pixiv_downloader.py`:
+These are in the **Settings** block of `pixivdl/config.py`:
 
 | Constant | Default | Meaning |
 |---|---|---|
@@ -251,11 +251,49 @@ The GUI saves your choices in `settings.json`: formats, WebM quality, parallel d
 
 ---
 
+## Project structure
+
+```
+PixivScript/
+├── pixiv_downloader.py      # entry point — run this
+├── pixivdl/                 # the package
+│   ├── __init__.py
+│   ├── __main__.py          # allows `python -m pixivdl`
+│   ├── app.py               # chooses GUI or command-line mode
+│   ├── cli.py               # command-line mode
+│   ├── gui.py               # CustomTkinter window
+│   ├── config.py            # constants, paths, .env loading, settings.json
+│   ├── control.py           # Stop flag, log and progress hooks
+│   ├── client.py            # HTTP session, cookies, retries, pixiv API, downloads
+│   ├── downloader.py        # download logic for one work / one artist / a full run
+│   ├── state.py             # .pixiv_state.json, artist folders, image numbering
+│   ├── ugoira.py            # zip + animation.json, GIF / APNG / WebM building
+│   └── utils.py             # safe file names, artist ID parsing, finding ffmpeg
+├── .env.example
+├── .gitignore
+└── README.md
+```
+
+How the modules depend on each other (arrows point to what a module imports):
+
+```
+app ──► cli ──► downloader ──► client ──► config ──► control
+  └───► gui ──┘      │    └──► state ──► utils
+                     └───────► ugoira
+```
+
+- `control` and `config` have no project dependencies, so any module can import them.
+- `ugoira.make_previews()` runs in separate worker processes, so `ugoira.py` must not import the GUI.
+- Runtime-changeable settings (`config.OUTPUT_DIR`, `config.DOWNLOAD_THREADS`) are always read as `config.X`, so changes made by the GUI or CLI are seen by every module.
+
+You can also start the program with `python -m pixivdl` (same options as `pixiv_downloader.py`).
+
 ## Project files
 
 | File | Commit to git? | Purpose |
 |---|---|---|
-| `pixiv_downloader.py` | ✅ | The script |
+| `pixiv_downloader.py` | ✅ | Entry point |
+| `pixivdl/` | ✅ | The package (see above) |
 | `README.md` | ✅ | This guide |
 | `.env.example` | ✅ | Template for `.env`. Never put a real cookie here |
 | `.gitignore` | ✅ | Keeps secrets and downloads out of git |

@@ -82,49 +82,28 @@ FFMPEG_PATH=
 
 You can use either method below. Both work in Chrome, Edge and Firefox.
 
-#### Method A — From the Network tab (full Cookie string)
+### Getting your cookie
 
-This copies the exact `Cookie` header that your browser sends to pixiv.
-
-1. Log in to pixiv and open any pixiv page, for example your home page or an artist's profile.
-2. Open DevTools with **F12** or **Ctrl+Shift+I**, then go to the **Network** tab.
-3. Click the **Fetch/XHR** filter so that only API calls are listed.
-4. Press **F5** to reload the page. The list fills with requests.
-5. In the **Filter** box, type `pixiv.net` to hide requests to other sites (ads, analytics, image servers).
-6. Click a request whose **Request URL** starts with `https://www.pixiv.net/`. Good choices are:
-   - `https://www.pixiv.net/ajax/...` (for example `ajax/user/...` or `ajax/illust/...`)
-   - `https://www.pixiv.net/rpc/notify_count.php?op=count_unread...`
-   - `https://www.pixiv.net/rpc/...`
-7. In the **Headers** panel, check that the **Request URL** is on `www.pixiv.net`, then scroll down to **Request Headers**.
-8. Find the `cookie:` line. It is long and contains entries separated by `;`. Make sure it includes `PHPSESSID=...`.
-9. Right-click the `cookie` line, choose **Copy value**, and paste it after `PIXIV_COOKIE=` in `.env`.
+1. Log in to pixiv and open any pixiv page (for example your home page or an artist's profile).
+2. Open DevTools (**F12** or **Ctrl+Shift+I**) and go to the **Network** tab.
+3. Press **F5** to reload the page so requests appear.
+4. In the **Filter** box, type `index.php`.
+5. Click an `index.php` request (for example `index.php?mode=message_thread_unread_count&lang=...`).
+6. Open the **Headers** panel and scroll down to **Request Headers**.
+7. Find the `cookie:` line (make sure it contains `PHPSESSID=...`), right-click it, choose **Copy value**, and paste it after `PIXIV_COOKIE=` in `.env`:
 
 ```ini
-PIXIV_COOKIE=first_visit_datetime_pc=...; p_ab_id=8; PHPSESSID=12345678_aBcDeF...; yuid_b=...
+PIXIV_COOKIE=first_visit_datetime_pc=...; p_ab_id=...; ... PHPSESSID=12345678_aBcDeF...; yuid_b=...
 ```
 
 Tips:
-- Only requests to `www.pixiv.net` carry your login cookie. Requests to `i.pximg.net` (images), `s.pximg.net` (scripts) or ad/analytics domains do **not** have it, so skip those.
-- If you see no `cookie` line, you are probably looking at **Response Headers**. Scroll down to **Request Headers**.
-- If the cookie has no `PHPSESSID`, you are not logged in. Log in and reload the page.
-- Most of the cookie string is tracking/analytics data (`_ga`, `p_ab_id`, `yuid_b`, ...). Only `PHPSESSID` is needed to log in, but pasting the whole string is fine. The script also accepts it if you accidentally copy the leading `Cookie: `.
+- If you do not see a `cookie:` line, make sure you scrolled down to **Request Headers** (not **Response Headers**).
+- If there is no `PHPSESSID` in the cookie, you are not logged in—log in and reload the page.
+- Copying the leading `Cookie: ` by accident is fine; the script strips it automatically.
 
-#### Method B — From the Application tab (PHPSESSID only)
+A cookie is required for **R-18 / R-18G** works, and your account must have R-18 display enabled in its pixiv settings. Cookies expire over time: if downloads that used to work start failing with `403` or "not logged in", grab a fresh cookie using the steps above.
 
-1. Log in to pixiv in your browser.
-2. Open DevTools (**F12**) and go to **Application → Storage → Cookies → https://www.pixiv.net**. In Firefox this is **Storage → Cookies**.
-3. Find the row named `PHPSESSID` and copy its **Value**.
-4. Paste it into `.env`:
-
-```ini
-PIXIV_COOKIE=12345678_aBcDeFgHiJkLmNoPqRsTuVwXyZ
-```
-
-The `PHPSESSID` cookie is marked **HttpOnly**, so `document.cookie` in the Console cannot read it. Use one of the two methods above instead.
-
-A cookie is required for **R-18 / R-18G** works. Your account must also have R-18 display enabled in its pixiv settings. Cookies expire over time: if downloads that used to work start failing with `403` or "not logged in", get a fresh cookie.
-
-> ⚠️ Your `PHPSESSID` gives full access to your pixiv account. Never share it or commit it. If it leaks, log out of pixiv and log back in to invalidate it.
+> ⚠️ Your cookie gives full access to your pixiv account. Never share it or commit it. If it leaks, log out of pixiv and log back in to invalidate it.
 
 ---
 

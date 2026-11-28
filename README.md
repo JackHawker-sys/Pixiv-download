@@ -80,10 +80,6 @@ FFMPEG_PATH=
 
 ### Getting your cookie
 
-You can use either method below. Both work in Chrome, Edge and Firefox.
-
-### Getting your cookie
-
 1. Log in to pixiv and open any pixiv page (for example your home page or an artist's profile).
 2. Open DevTools (**F12** or **Ctrl+Shift+I**) and go to the **Network** tab.
 3. Press **F5** to reload the page so requests appear.
